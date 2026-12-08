@@ -3,30 +3,40 @@
 
 #include QMK_KEYBOARD_H
 
+#define HOLD_TIME 300 // ms: hold the encoder button longer than this to jump back to the base layer
+
 enum custom_keycodes {
-    NEXT_LYR = SAFE_RANGE, //custom keycode for changing layers
+    NEXT_LYR = SAFE_RANGE, // tap: next layer, hold: back to base layer
 };
 
 enum layers {
     _BASE,
     _MATH,
     _ONSHAPE,
-    LAYER_COUNT //variable for what layer it is on
+    _MUSIC,
+    _KICAD,
+    LAYER_COUNT // number of layers (always keep this last)
 };
 
-// rotary encoder: turning changes volume on every layer (the encoder's button is NEXT_LYR in the keymap below)
+// rotary encoder: what turning the knob does on each layer (the knob's button is NEXT_LYR)
 const uint16_t PROGMEM encoder_map[][NUM_ENCODERS][NUM_DIRECTIONS] = {
-    [_BASE]    = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU) },
-    [_MATH]    = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU) },
-    [_ONSHAPE] = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU) }
+    [_BASE]    = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU) }, // volume
+    [_MATH]    = { ENCODER_CCW_CW(KC_LEFT, KC_RGHT) }, // move cursor through an equation
+    [_ONSHAPE] = { ENCODER_CCW_CW(KC_WH_U, KC_WH_D) }, // scroll wheel = zoom
+    [_MUSIC]   = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU) }  // volume
 };
 
-bool process_record_user(uint16_t keycode, keyrecord_t *record) { //function for layer key
-    if (keycode == NEXT_LYR){
-        if (record->event.pressed) { //when the button is pressed
-            uint8_t now = get_highest_layer(layer_state); //see what the layer is rn
-            uint8_t next = (now + 1) % LAYER_COUNT; //set the new layer number, and then if it's three it'll be 0
-            layer_move(next); //actually make the layer that number
+bool process_record_user(uint16_t keycode, keyrecord_t *record) {
+    static uint16_t press_timer; // when the encoder button was pressed
+
+    if (keycode == NEXT_LYR) {
+        if (record->event.pressed) {
+            press_timer = timer_read();                       // start timing the press
+        } else if (timer_elapsed(press_timer) < HOLD_TIME) {  // short tap
+            uint8_t now = get_highest_layer(layer_state);     // current layer
+            layer_move((now + 1) % LAYER_COUNT);              // next layer, wraps back to 0 after the last
+        } else {                                              // long hold
+            layer_move(_BASE);
         }
         return false;
     }
@@ -34,22 +44,29 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) { //function for
 }
 
 layer_state_t layer_state_set_user(layer_state_t state) {
-    uint8_t layerNumber = get_highest_layer(state);        // see what the layer is rn
+    uint8_t layerNumber = get_highest_layer(state); // current layer
 
-    rgblight_mode_noeeprom(RGBLIGHT_MODE_STATIC_LIGHT);    
-    rgblight_sethsv_noeeprom(HSV_OFF);                     // clears all LEDs
-    rgblight_sethsv_at(HSV_GREEN, 0);                      // LED 0 is always green
-    rgblight_sethsv_range(HSV_WHITE, 1, layerNumber + 2);  // layer 0 = 1 LED, 1 = 2 LED, 2 = 3 LED
+    rgblight_mode_noeeprom(RGBLIGHT_MODE_STATIC_LIGHT);
+    rgblight_sethsv_noeeprom(HSV_OFF); // clear all LEDs
+    rgblight_sethsv_at(HSV_GREEN, 0);  // LED 0 is always green (power indicator)
+
+    // each layer gets its own color, and lights (layer number + 1) LEDs after LED 0
+    switch (layerNumber) {
+        case _MATH:    rgblight_sethsv_range(HSV_BLUE,   1, layerNumber + 2); break;
+        case _ONSHAPE: rgblight_sethsv_range(HSV_ORANGE, 1, layerNumber + 2); break;
+        case _MUSIC:   rgblight_sethsv_range(HSV_PURPLE, 1, layerNumber + 2); break;
+        default:       rgblight_sethsv_range(HSV_WHITE,  1, layerNumber + 2); break;
+    }
     return state;
 }
 
 void keyboard_post_init_user(void) {
-    rgblight_enable_noeeprom();                 // LEDs on, without saving
-    layer_state_set_user(layer_state);          // draw the starting layer's LEDs
+    rgblight_enable_noeeprom();        // LEDs on, without saving
+    layer_state_set_user(layer_state); // draw the starting layer's LEDs
 }
 
 void suspend_wakeup_init_user(void) {
-    layer_state_set_user(layer_state);          // redraw the layer LEDs after the computer wakes up
+    layer_state_set_user(layer_state); // redraw the layer LEDs after the computer wakes up
 }
 
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
@@ -62,32 +79,40 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
      * └───┴───┴───┘
      */
 
+    // Modifier wrappers (on Mac, G = cmd, A = option, C = control, S = shift):
+    //   G(KC_W) = cmd+w,  S(KC_5) = shift+5 = %,  C(G(KC_Q)) = ctrl+cmd+q
+    // Full keycode list: https://docs.qmk.fm/keycodes_basic
 
-     //C(KC) and C holds down control and then you put what you want after KC
-     //S(KC) and S holds down shift and then you put what you want after KC
-    //A(KC) and A holds down alt and then you put what you want after KC
-    //refer to https://docs.qmk.fm/keycodes_basic for further keycodes
-
-    //Each number in the brackets indicates what number layer it is
-
-    [_BASE] = LAYOUT( //default layout
-
-        //G is cmd, but C is ctrl, so use G
-
-        NEXT_LYR, //encoder button: next layer
-        //skeeo   cmd+w    new bowser search
-        KC_SLEP, G(KC_W), KC_WWW_SEARCH,
-        //%       launchpad      Raycast
-        S(KC_5), KC_LAUNCHPAD, A(KC_SPACE)
+    [_BASE] = LAYOUT(
+        NEXT_LYR,
+        //lock screen   close tab   new tab
+        C(G(KC_Q)),     G(KC_W),    G(KC_T),
+        //%             launchpad   Raycast
+        S(KC_5),        KC_LPAD,    A(KC_SPACE)
     ),
-    [_MATH] = LAYOUT( //math layout
-        NEXT_LYR, //encoder button: next layer
-        KC_KP_PLUS,    KC_KP_ASTERISK,    KC_KP_SLASH,
-        S(KC_COMMA),    S(KC_DOT),    S(KC_6)
+    [_MATH] = LAYOUT(
+        KC_TRNS,
+        //+             -             ^
+        KC_KP_PLUS,     KC_KP_MINUS,  S(KC_6),
+        //*             /             =
+        KC_KP_ASTERISK, KC_KP_SLASH,  KC_EQL
     ),
-    [_ONSHAPE] = LAYOUT(//onshape layout
-        NEXT_LYR, //encoder button: next layer
-        S(KC_S),    KC_L,    KC_D,
-        KC_E,    S(KC_M),    S(KC_W)
+    [_ONSHAPE] = LAYOUT(
+        KC_TRNS,
+        S(KC_S),        KC_L,       KC_D,
+        KC_E,           S(KC_M),    S(KC_W)
+    ),
+    [_MUSIC] = LAYOUT(
+        KC_TRNS,
+        //previous      play/pause  next
+        KC_MPRV,        KC_MPLY,    KC_MNXT,
+        //mute          rewind      fast forward
+        KC_MUTE,        KC_MRWD,    KC_MFFD
+    ),
+
+    [_KICAD] = LAYOUT(
+        KC_TRNS,
+        
+
     )
 };
