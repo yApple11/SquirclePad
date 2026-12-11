@@ -100,7 +100,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [_ONSHAPE] = LAYOUT(
         KC_TRNS,
         S(KC_S),        KC_L,       KC_D,
-        KC_E,           S(KC_M),    S(KC_W)
+        KC_E,           S(KC_F),    S(KC_E)
     ),
     [_MUSIC] = LAYOUT(
         KC_TRNS,
@@ -116,7 +116,5 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         G(KC_C), G(KC_V), G(S(KC_V)),
         //claude duet  play/pause.  next
         G(KC_ENTER)    KC_MPLY      KC_MNXT
-        
-
     )
 };

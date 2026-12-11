@@ -19,9 +19,40 @@ What the **creation of the pcb** looked like
 This macropad is made to have as much functionality as possible in the smallest packackage, so it has 6 layers, all reprogrammable through QMK configurator. The six buttons also aren't im a matrix, making it easier to reprogram.
 
 ## Why was this even made
-As part of [Hackclubs](https://hackclub.com/) awesome [hackpad program](https://hackpad.hackclub.com/), which is run by the equally, if not more awesome [alex ren](https://github.com/qcoral)
+As part of [Hackclubs](https://hackclub.com/) awesome [hackpad program](https://hackpad.hackclub.com/)
 
 ## How is this used
 The Rotary enocder switches layers when clicked, and adjusts volume when rotated.
 These layers include...
 ### Base
+1 white LED, the absolute base
+| Lock screen | Close tab | New tab |
+|:-:|:-:|:-:|
+| Claude duet | Launchpad | Raycast |
+
+### Math
+2 blue LEDs, used for when i'm doing math
+| + | − | ^ |
+|:-:|:-:|:-:|
+| × | ÷ | √ |
+
+### Onshape
+3 orange LEDs, used in onshape for CAD
+| sketch | line | dimension |
+|:-:|:-:|:-:|
+| equal | fillet | extrude |
+
+### Music
+4 purple LEDs, pretty obi=vious fir what it's for
+| Previous | Play/Pause | Next |
+|:-:|:-:|:-:|
+| Mute | Rewind | Fast forward |
+
+### Writing
+5 white LEDs
+| Copy | Paste | Formatted paste |
+|:-:|:-:|:-:|
+| Claude duet | Play/Pause | Next |
+
+## Future plans
+I want to make the layetrs more functional at some point and give the lights cool animations one day. If I ever learn swift I will also make an app to assign keys to apps with a better ui and stuff like that.
