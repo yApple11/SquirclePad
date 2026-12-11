@@ -14,7 +14,7 @@ enum layers {
     _MATH,
     _ONSHAPE,
     _MUSIC,
-    _KICAD,
+    _WRITING,
     LAYER_COUNT // number of layers (always keep this last)
 };
 
@@ -22,8 +22,9 @@ enum layers {
 const uint16_t PROGMEM encoder_map[][NUM_ENCODERS][NUM_DIRECTIONS] = {
     [_BASE]    = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU) }, // volume
     [_MATH]    = { ENCODER_CCW_CW(KC_LEFT, KC_RGHT) }, // move cursor through an equation
-    [_ONSHAPE] = { ENCODER_CCW_CW(KC_WH_U, KC_WH_D) }, // scroll wheel = zoom
-    [_MUSIC]   = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU) }  // volume
+    [_ONSHAPE] = { ENCODER_CCW_CW(MS_WHLU, MS_WHLD) }, // scroll wheel = zoom
+    [_MUSIC]   = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU) }, // volume
+    [_WRITING] = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU) }  // volume
 };
 
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
@@ -87,20 +88,22 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         NEXT_LYR,
         //lock screen   close tab   new tab
         C(G(KC_Q)),     G(KC_W),    G(KC_T),
-        //%             launchpad   Raycast
-        S(KC_5),        KC_LPAD,    A(KC_SPACE)
+        //Claude duet   launchpad   Raycast
+        G(KC_ENTER),    KC_LPAD,    A(KC_SPACE)
     ),
     [_MATH] = LAYOUT(
         KC_TRNS,
         //+             -             ^
         KC_KP_PLUS,     KC_KP_MINUS,  S(KC_6),
-        //*             /             =
-        KC_KP_ASTERISK, KC_KP_SLASH,  KC_EQL
+        //*             /             √
+        KC_KP_ASTERISK, KC_KP_SLASH,  A(KC_V)
     ),
     [_ONSHAPE] = LAYOUT(
         KC_TRNS,
+        //sketch        line        dimension
         S(KC_S),        KC_L,       KC_D,
-        KC_E,           S(KC_M),    S(KC_W)
+        //equal         fillet      extrude
+        KC_E,           S(KC_F),    S(KC_E)
     ),
     [_MUSIC] = LAYOUT(
         KC_TRNS,
@@ -109,10 +112,11 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         //mute          rewind      fast forward
         KC_MUTE,        KC_MRWD,    KC_MFFD
     ),
-
-    [_KICAD] = LAYOUT(
+    [_WRITING] = LAYOUT(
         KC_TRNS,
-        
-
+        //copy          paste       formatted paste
+        G(KC_C),        G(KC_V),    G(S(KC_V)),
+        //Claude duet   play/pause  next
+        G(KC_ENTER),    KC_MPLY,    KC_MNXT
     )
 };
