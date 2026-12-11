@@ -14,7 +14,7 @@ enum layers {
     _MATH,
     _ONSHAPE,
     _MUSIC,
-    _KICAD,
+    _WRITING,
     LAYER_COUNT // number of layers (always keep this last)
 };
 
@@ -87,15 +87,15 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         NEXT_LYR,
         //lock screen   close tab   new tab
         C(G(KC_Q)),     G(KC_W),    G(KC_T),
-        //%             launchpad   Raycast
-        S(KC_5),        KC_LPAD,    A(KC_SPACE)
+        //Claude duet      launchpad   Raycast
+        G(KC_ENTER),        KC_LPAD,    A(KC_SPACE)
     ),
     [_MATH] = LAYOUT(
         KC_TRNS,
         //+             -             ^
         KC_KP_PLUS,     KC_KP_MINUS,  S(KC_6),
-        //*             /             =
-        KC_KP_ASTERISK, KC_KP_SLASH,  KC_EQL
+        //*             /             √
+        KC_KP_ASTERISK, KC_KP_SLASH,  A(KC_V)
     ),
     [_ONSHAPE] = LAYOUT(
         KC_TRNS,
@@ -110,8 +110,12 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         KC_MUTE,        KC_MRWD,    KC_MFFD
     ),
 
-    [_KICAD] = LAYOUT(
-        KC_TRNS,
+    [_WRITING] = LAYOUT(
+        KC_TRNS
+        //copy   paste    formatted paste
+        G(KC_C), G(KC_V), G(S(KC_V)),
+        //claude duet  play/pause.  next
+        G(KC_ENTER)    KC_MPLY      KC_MNXT
         
 
     )
